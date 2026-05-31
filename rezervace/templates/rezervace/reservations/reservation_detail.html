@@ -1,0 +1,101 @@
+{% extends 'rezervace/base.html' %}
+
+{% block title %}Rezervace č. {{ reservation.pk }} – Hotel Vyhlídka{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'rezervace:home' %}">Úvod</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'rezervace:reservation_list' %}">Rezervace</a></li>
+        <li class="breadcrumb-item active">Rezervace č. {{ reservation.pk }}</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Rezervace č. {{ reservation.pk }}</h1>
+    {% if reservation.reservation_status == 'confirmed' %}
+        <span class="badge bg-success fs-6">{{ reservation.get_reservation_status_display }}</span>
+    {% elif reservation.reservation_status == 'pending' %}
+        <span class="badge bg-warning text-dark fs-6">{{ reservation.get_reservation_status_display }}</span>
+    {% else %}
+        <span class="badge bg-danger fs-6">{{ reservation.get_reservation_status_display }}</span>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">Host</div>
+            <div class="card-body">
+                <h5>{{ reservation.customer.first_name }} {{ reservation.customer.last_name }}</h5>
+                <p class="mb-1"><strong>E-mail:</strong> {{ reservation.customer.email }}</p>
+                <p class="mb-1"><strong>Telefon:</strong> {{ reservation.customer.phone }}</p>
+                {% if reservation.customer.birth_date %}
+                <p class="mb-0"><strong>Datum narození:</strong> {{ reservation.customer.birth_date|date:"d.m.Y" }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">Ubytování</div>
+            <div class="card-body">
+                {% if reservation.room.image %}
+                <img src="{{ reservation.room.image.url }}" alt="Pokoj {{ reservation.room.room_number }}" class="img-fluid rounded mb-3" style="max-height: 180px; object-fit: cover; width: 100%;">
+                {% endif %}
+                <h5><a href="{% url 'rezervace:room_detail' reservation.room.pk %}">Pokoj {{ reservation.room.room_number }}</a>
+                    <small class="text-muted">{{ reservation.room.get_room_type_display }}</small></h5>
+                <p class="mb-1"><strong>Příjezd:</strong> {{ reservation.check_in|date:"d.m.Y" }}</p>
+                <p class="mb-1"><strong>Odjezd:</strong> {{ reservation.check_out|date:"d.m.Y" }}</p>
+                <p class="mb-1"><strong>Počet nocí:</strong> {{ nights }}</p>
+                <p class="mb-1"><strong>Cena za noc:</strong> {{ reservation.room.price_per_night|floatformat:0 }} Kč</p>
+                <p class="mb-0"><strong>Ubytování celkem:</strong> {{ accommodation|floatformat:0 }} Kč</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">Objednané služby</div>
+    <div class="card-body">
+        {% if items %}
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Služba</th><th class="text-center">Množství</th><th class="text-end">Cena/ks</th><th class="text-end">Celkem</th></tr>
+            </thead>
+            <tbody>
+                {% for i in items %}
+                <tr>
+                    <td>{{ i.service.name }}</td>
+                    <td class="text-center">{{ i.quantity }}×</td>
+                    <td class="text-end">{{ i.service.price|floatformat:0 }} Kč</td>
+                    <td class="text-end">{{ i.subtotal|floatformat:0 }} Kč</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <th colspan="3" class="text-end">Mezisoučet služeb:</th>
+                    <th class="text-end">{{ services_sum|floatformat:0 }} Kč</th>
+                </tr>
+            </tfoot>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0">Žádné služby nebyly objednány.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">Platba</div>
+    <div class="card-body">
+        <p class="mb-1"><strong>Způsob platby:</strong>
+            {% if reservation.payment_method %}{{ reservation.payment_method }}{% else %}—{% endif %}</p>
+        <p class="mb-0 fs-4"><strong>Celková cena:</strong>
+            <span class="text-primary">{{ reservation.total_price|floatformat:0 }} Kč</span></p>
+    </div>
+</div>
+
+<a href="{% url 'rezervace:reservation_list' %}" class="btn btn-outline-secondary">&larr; Zpět na seznam rezervací</a>
+{% endblock %}

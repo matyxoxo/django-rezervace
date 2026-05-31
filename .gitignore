@@ -1,0 +1,33 @@
+# Virtuální prostředí
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Django
+*.log
+local_settings.py
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Distribuce / build
+build/
+dist/
+*.egg-info/

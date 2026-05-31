@@ -1,0 +1,99 @@
+{% extends 'rezervace/base.html' %}
+
+{% block title %}Vítejte – Hotel Vyhlídka{% endblock %}
+
+{% block content %}
+<section class="p-5 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="display-5 fw-bold">Vítejte v Hotelu Vyhlídka</h1>
+    <p class="lead">
+        Klidné ubytování v krásném prostředí. Nabízíme jednolůžkové, dvoulůžkové i čtyřlůžkové pokoje
+        – vše s možností doplňkových služeb (snídaně, wellness, parkování).
+    </p>
+    <a href="{% url 'rezervace:room_list' %}" class="btn btn-primary btn-lg">Zobrazit všechny pokoje</a>
+</section>
+
+<div class="row text-center mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="display-6 text-primary">{{ rooms_total }}</h2>
+                <p class="text-muted mb-0">pokojů k dispozici</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="display-6 text-primary">od {{ cheapest_price|floatformat:0 }} Kč</h2>
+                <p class="text-muted mb-0">za noc</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="display-6 text-primary">{{ services_total }}</h2>
+                <p class="text-muted mb-0">doplňkových služeb</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Naše nejžádanější pokoje</h3>
+<div class="row">
+    {% for room in highlight_rooms %}
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm h-100">
+            {% if room.image %}
+            <img src="{{ room.image.url }}" class="card-img-top" alt="Pokoj {{ room.room_number }}" style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">Pokoj {{ room.room_number }}</h5>
+                <p class="card-text">
+                    {{ room.get_room_type_display }}<br>
+                    <strong>{{ room.price_per_night|floatformat:0 }} Kč / noc</strong>
+                </p>
+                <a href="{% url 'rezervace:room_detail' room.pk %}" class="btn btn-outline-primary btn-sm">Detail</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h3 class="mt-5 mb-3">Naše služby</h3>
+<div class="row">
+    {% for s in all_services %}
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ s.name }}</h5>
+                <p class="card-text text-muted small">{{ s.description }}</p>
+                <p class="fw-bold text-primary mb-0">{{ s.price|floatformat:0 }} Kč</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h3 class="mt-5 mb-3">Poslední rezervace</h3>
+<div class="list-group mb-3">
+    {% for r in latest_reservations %}
+    <a href="{% url 'rezervace:reservation_detail' r.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>
+            <strong>#{{ r.pk }} {{ r.customer }}</strong>
+            &nbsp;→&nbsp;
+            Pokoj {{ r.room.room_number }},
+            {{ r.check_in|date:"d.m." }}–{{ r.check_out|date:"d.m.Y" }}
+        </div>
+        {% if r.reservation_status == 'confirmed' %}
+            <span class="badge bg-success">{{ r.get_reservation_status_display }}</span>
+        {% elif r.reservation_status == 'pending' %}
+            <span class="badge bg-warning text-dark">{{ r.get_reservation_status_display }}</span>
+        {% else %}
+            <span class="badge bg-danger">{{ r.get_reservation_status_display }}</span>
+        {% endif %}
+    </a>
+    {% endfor %}
+</div>
+<a href="{% url 'rezervace:reservation_list' %}" class="btn btn-outline-primary">Zobrazit všechny rezervace &rarr;</a>
+{% endblock %}
