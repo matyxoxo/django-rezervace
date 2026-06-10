@@ -59,22 +59,13 @@
         {% if reservations %}
         <table class="table table-striped">
             <thead>
-                <tr><th>Od</th><th>Do</th><th>Stav</th></tr>
+                <tr><th>Od</th><th>Do</th></tr>
             </thead>
             <tbody>
                 {% for r in reservations %}
                 <tr>
                     <td>{{ r.check_in|date:"d.m.Y" }}</td>
                     <td>{{ r.check_out|date:"d.m.Y" }}</td>
-                    <td>
-                        {% if r.reservation_status == 'confirmed' %}
-                            <span class="badge bg-success">{{ r.get_reservation_status_display }}</span>
-                        {% elif r.reservation_status == 'pending' %}
-                            <span class="badge bg-warning text-dark">{{ r.get_reservation_status_display }}</span>
-                        {% else %}
-                            <span class="badge bg-danger">{{ r.get_reservation_status_display }}</span>
-                        {% endif %}
-                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -85,5 +76,6 @@
     </div>
 </div>
 
+<a href="{% url 'rezervace:reservation_create' %}" class="btn btn-primary">Rezervovat tento pokoj</a>
 <a href="{% url 'rezervace:room_list' %}" class="btn btn-outline-secondary">&larr; Zpět na seznam pokojů</a>
 {% endblock %}

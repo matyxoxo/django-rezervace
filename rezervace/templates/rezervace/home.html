@@ -79,19 +79,10 @@
 <div class="list-group mb-3">
     {% for r in latest_reservations %}
     <a href="{% url 'rezervace:reservation_detail' r.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
-        <div>
-            <strong>#{{ r.pk }} {{ r.customer }}</strong>
-            &nbsp;→&nbsp;
-            Pokoj {{ r.room.room_number }},
-            {{ r.check_in|date:"d.m." }}–{{ r.check_out|date:"d.m.Y" }}
-        </div>
-        {% if r.reservation_status == 'confirmed' %}
-            <span class="badge bg-success">{{ r.get_reservation_status_display }}</span>
-        {% elif r.reservation_status == 'pending' %}
-            <span class="badge bg-warning text-dark">{{ r.get_reservation_status_display }}</span>
-        {% else %}
-            <span class="badge bg-danger">{{ r.get_reservation_status_display }}</span>
-        {% endif %}
+        <strong>{{ r.customer }}</strong>
+        &nbsp;→&nbsp;
+        Pokoj {{ r.room.room_number }},
+        {{ r.check_in|date:"d.m." }}–{{ r.check_out|date:"d.m.Y" }}
     </a>
     {% endfor %}
 </div>
